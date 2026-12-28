@@ -1,6 +1,7 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
-_commit: v4.5.1
+_commit: v4.7.0
 _src_path: https://github.com/jupyterlab/extension-template
+advanced: false
 author_email: ''
 author_name: Jeremy Tuloup
 create_claude_symlink: true
