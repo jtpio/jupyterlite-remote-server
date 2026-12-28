@@ -75,8 +75,10 @@ Use your available tools (web search, documentation search) to access and retrie
 
 ```typescript
 // In TypeScript files like src/index.ts
-import { INotification } from '@jupyterlab/apputils';
-app.commands.notifyCommandChanged();
+import { Notification } from '@jupyterlab/apputils';
+
+Notification.success('Export finished');
+Notification.error('Could not reach the server', { autoClose: false });
 ```
 
 **✅ Do**: Use `console.error()` to log low-level error details that should not be presented to users in the UI
@@ -263,6 +265,32 @@ await app.commands.execute(CommandIDs.refreshData);
 
 **❌ Don't**: Use generic IDs like `'mycommand'` or mix casing styles
 
+### Command State
+
+**✅ Do**: Call `app.commands.notifyCommandChanged(commandId)` whenever a value read by `isEnabled`, `isVisible`, `isToggled` or `label` can change. A toolbar button renders a command again only when the command is notified, and when the current widget changes JupyterLab notifies only its own commands:
+
+```typescript
+// In src/index.ts, with `tracker` from the `INotebookTracker` token
+app.commands.addCommand(CommandIDs.exportNotebook, {
+  label: 'Export Notebook',
+  // Enabled only when a notebook is the current widget
+  isEnabled: () =>
+    tracker.currentWidget !== null &&
+    tracker.currentWidget === app.shell.currentWidget,
+  execute: () => {
+    // Export tracker.currentWidget
+  }
+});
+
+// Without this, a button for the command in a side panel stays greyed out
+// after the user opens a notebook
+app.shell.currentChanged?.connect(() => {
+  app.commands.notifyCommandChanged(CommandIDs.exportNotebook);
+});
+```
+
+**❌ Don't**: Call `app.commands.notifyCommandChanged()` without a command ID: it re-renders every command button in JupyterLab
+
 ### File Organization
 
 **✅ Do**: Organize related files into directories and name by their purpose
@@ -319,7 +347,7 @@ source <path-to-venv>/bin/activate  # On macOS/Linux
 5. **Install the extension** (REQUIRED for JupyterLab to recognize it):
    ```bash
    pip install -e .
-   jupyter labextension develop . --overwrite
+   jupyter-builder develop . --overwrite
    ```
 6. **Verify installation**:
    ```bash
@@ -345,7 +373,7 @@ Many issues arise from confusing these two steps:
 - **Output**: Creates files in `lib/` and `jupyterlite_remote_server/labextension/`
 - **What it does NOT do**: Register the extension with JupyterLab
 
-#### `pip install -e .` + `jupyter labextension develop .` — Registers the Extension. Do this once as a setup step.
+#### `pip install -e .` + `jupyter-builder develop .` — Registers the Extension. Do this once as a setup step.
 
 - **What it does**: Tells JupyterLab where to find your extension
 - **Output**: Creates symlinks so changes are reflected
@@ -361,7 +389,7 @@ Many issues arise from confusing these two steps:
 
 ```bash
 pip install -e ".[dev]"
-jupyter labextension develop . --overwrite
+jupyter-builder develop . --overwrite
 ```
 
 ### Iterative Development
@@ -423,7 +451,7 @@ Your extension should appear as **"enabled"** and **"OK"**.
 
 ```bash
 pip install -e .
-jupyter labextension develop . --overwrite
+jupyter-builder develop . --overwrite
 ```
 
 **3. Did you restart JupyterLab?**
@@ -461,7 +489,7 @@ jlpm clean:all       # Clean build artifacts
 jlpm install         # Only needed if you used 'git clean -fdX'
 jlpm build
 pip install -e ".[dev]"
-jupyter labextension develop . --overwrite
+jupyter-builder develop . --overwrite
 ```
 
 ### Environment Notes

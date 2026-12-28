@@ -236,43 +236,4 @@ pip uninstall jupyterlite-remote-server
 
 ## Contributing
 
-### Development install
-
-```bash
-# Clone the repo and change to the directory
-git clone https://github.com/jtpio/jupyterlite-remote-server.git
-cd jupyterlite-remote-server
-
-# Set up a virtual environment
-python -m venv .venv
-source .venv/bin/activate
-
-# Install in development mode
-pip install --editable "."
-jupyter labextension develop . --overwrite
-
-# Rebuild after making changes
-jlpm build
-```
-
-### Development with watch mode
-
-```bash
-# Watch the source directory (in one terminal)
-jlpm watch
-
-# Run JupyterLab (in another terminal)
-jupyter lab
-```
-
-### Development uninstall
-
-```bash
-pip uninstall jupyterlite_remote_server
-```
-
-Then remove the symlink from `jupyter labextension list` location named `jupyterlite-remote-server`.
-
-### Packaging
-
-See [RELEASE](RELEASE.md)
+If you would like to contribute to this extension, please refer to the [Contributing Guide](CONTRIBUTING.md).
